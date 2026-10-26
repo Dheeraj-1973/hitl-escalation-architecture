@@ -1,0 +1,13 @@
+domain,operation,k_critical,conditional_extra,pass_B_q0.8,pass_A_q0.8,pass_B_q0.9,pass_A_q0.9,pass_B_q0.95,pass_A_q0.95,pass_B_q0.99,pass_A_q0.99
+travel,change_booking,2,0,0.512,0.8,0.729,0.9,0.8574,0.95,0.9703,0.99
+travel,cancel_ticket,1,0,0.64,0.8,0.81,0.9,0.9025,0.95,0.9801,0.99
+travel,change_passenger_details,2,0,0.512,0.8,0.729,0.9,0.8574,0.95,0.9703,0.99
+food,place_order,4,0,0.3277,0.8,0.5905,0.9,0.7738,0.95,0.951,0.99
+food,modify_order,2,0,0.512,0.8,0.729,0.9,0.8574,0.95,0.9703,0.99
+food,cancel_order,1,0,0.64,0.8,0.81,0.9,0.9025,0.95,0.9801,0.99
+ecommerce,place_or_modify_order,3,1,0.4096,0.8,0.6561,0.9,0.8145,0.95,0.9606,0.99
+ecommerce,cancel_order,1,0,0.64,0.8,0.81,0.9,0.9025,0.95,0.9801,0.99
+ecommerce,request_return,3,0,0.4096,0.8,0.6561,0.9,0.8145,0.95,0.9606,0.99
+appointments,book_appointment,3,0,0.4096,0.8,0.6561,0.9,0.8145,0.95,0.9606,0.99
+appointments,reschedule_appointment,3,0,0.4096,0.8,0.6561,0.9,0.8145,0.95,0.9606,0.99
+appointments,cancel_appointment,1,0,0.64,0.8,0.81,0.9,0.9025,0.95,0.9801,0.99

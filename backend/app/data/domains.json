@@ -1,0 +1,286 @@
+{
+  "_comment": "Domain registry. Every domain is evaluated by the same decision engine. Edit this file to change operations, critical entities, validation formats and safety rules; restart the backend afterwards.",
+  "domains": [
+    {
+      "id": "travel",
+      "name": "Travel & Airline",
+      "tagline": "Booking changes, cancellations and passenger updates",
+      "icon": "plane",
+      "color": "#0284c7",
+      "entities": [
+        {
+          "name": "booking_reference",
+          "label": "Booking reference",
+          "type": "reference",
+          "pattern": "^(?=.*[A-Z])(?=.*[0-9])[A-Z0-9]{6}$",
+          "format_hint": "6 letters/digits, e.g. ABC123",
+          "example": "ABC123"
+        },
+        {
+          "name": "target_date",
+          "label": "Target date",
+          "type": "date",
+          "format_hint": "YYYY-MM-DD",
+          "example": "2026-11-20"
+        },
+        {
+          "name": "passenger_name",
+          "label": "Passenger name",
+          "type": "text",
+          "format_hint": "Full name",
+          "example": "Priya Sharma"
+        }
+      ],
+      "operations": [
+        {
+          "id": "change_booking",
+          "label": "Change Booking",
+          "description": "Move an existing booking to a new travel date.",
+          "critical_entities": ["booking_reference", "target_date"],
+          "optional_entities": [],
+          "keywords": ["change booking", "move booking", "reschedule", "rebook", "change my flight", "move my flight", "change the date", "move"]
+        },
+        {
+          "id": "cancel_ticket",
+          "label": "Cancel Ticket",
+          "description": "Cancel a ticket. Irreversible in a real system, so the reference must be certain.",
+          "critical_entities": ["booking_reference"],
+          "optional_entities": [],
+          "keywords": ["cancel", "refund", "call off"]
+        },
+        {
+          "id": "change_passenger_details",
+          "label": "Change Passenger Details",
+          "description": "Correct or update the passenger name on a booking.",
+          "critical_entities": ["booking_reference", "passenger_name"],
+          "optional_entities": [],
+          "keywords": ["passenger name", "name on", "change the name", "correct the name", "passenger details", "spelling"]
+        }
+      ]
+    },
+    {
+      "id": "food",
+      "name": "Pizza & Food Ordering",
+      "tagline": "Placing, modifying and cancelling food orders",
+      "icon": "pizza",
+      "color": "#e11d48",
+      "entities": [
+        {
+          "name": "pizza_type",
+          "label": "Pizza type",
+          "type": "enum",
+          "options": ["margherita", "pepperoni", "veggie supreme", "farmhouse", "bbq chicken", "paneer tikka", "hawaiian"],
+          "aliases": {"veg": "veggie supreme", "veggie": "veggie supreme", "vegetarian": "veggie supreme", "barbecue chicken": "bbq chicken", "paneer": "paneer tikka"},
+          "format_hint": "One of the menu items",
+          "example": "margherita"
+        },
+        {
+          "name": "size",
+          "label": "Size",
+          "type": "enum",
+          "options": ["small", "medium", "large"],
+          "aliases": {"regular": "medium", "personal": "small"},
+          "format_hint": "small / medium / large",
+          "example": "large"
+        },
+        {
+          "name": "quantity",
+          "label": "Quantity",
+          "type": "integer",
+          "min": 1,
+          "max": 50,
+          "format_hint": "Whole number 1-50",
+          "example": "2"
+        },
+        {
+          "name": "delivery_address",
+          "label": "Delivery address",
+          "type": "text",
+          "format_hint": "Street address, or 'saved address on file'",
+          "example": "14 MG Road, Vijayawada"
+        },
+        {
+          "name": "order_reference",
+          "label": "Order reference",
+          "type": "reference",
+          "pattern": "^PZ[0-9]{3,6}$",
+          "format_hint": "PZ followed by 3-6 digits, e.g. PZ4821",
+          "example": "PZ4821"
+        }
+      ],
+      "operations": [
+        {
+          "id": "place_order",
+          "label": "Place Order",
+          "description": "Order one or more pizzas for delivery.",
+          "critical_entities": ["pizza_type", "size", "quantity", "delivery_address"],
+          "optional_entities": [],
+          "keywords": ["order", "i want", "i'd like", "get me", "deliver"],
+          "safety_rules": [
+            {"type": "max_value", "entity": "quantity", "value": 10, "message": "Orders of more than 10 pizzas are treated as bulk orders and need a human check."}
+          ]
+        },
+        {
+          "id": "modify_order",
+          "label": "Modify Order",
+          "description": "Change the quantity, size or type of an existing order.",
+          "critical_entities": ["order_reference", "quantity"],
+          "optional_entities": ["pizza_type", "size"],
+          "keywords": ["change my order", "modify", "update my order", "change the order", "make it", "instead"],
+          "safety_rules": [
+            {"type": "max_value", "entity": "quantity", "value": 10, "message": "Orders of more than 10 pizzas are treated as bulk orders and need a human check."}
+          ]
+        },
+        {
+          "id": "cancel_order",
+          "label": "Cancel Order",
+          "description": "Cancel an existing food order.",
+          "critical_entities": ["order_reference"],
+          "optional_entities": [],
+          "keywords": ["cancel", "don't want", "do not want", "call off"]
+        }
+      ]
+    },
+    {
+      "id": "ecommerce",
+      "name": "E-commerce & Shopping",
+      "tagline": "Orders, cancellations and returns",
+      "icon": "bag",
+      "color": "#7c3aed",
+      "entities": [
+        {
+          "name": "order_reference",
+          "label": "Order reference",
+          "type": "reference",
+          "pattern": "^ORD[0-9]{3,8}$",
+          "format_hint": "ORD followed by 3-8 digits, e.g. ORD123",
+          "example": "ORD123"
+        },
+        {
+          "name": "product_name",
+          "label": "Product name",
+          "type": "text",
+          "known_values": ["blue jacket", "running shoes", "wireless headphones", "backpack", "cotton t-shirt", "laptop stand", "water bottle", "smart watch"],
+          "format_hint": "Product as named in the catalogue",
+          "example": "running shoes"
+        },
+        {
+          "name": "quantity",
+          "label": "Quantity",
+          "type": "integer",
+          "min": 1,
+          "max": 20,
+          "format_hint": "Whole number 1-20",
+          "example": "1"
+        },
+        {
+          "name": "requested_action",
+          "label": "Requested action",
+          "type": "enum",
+          "options": ["place", "modify"],
+          "aliases": {"buy": "place", "order": "place", "purchase": "place", "add": "place", "change": "modify", "update": "modify", "increase": "modify", "reduce": "modify", "decrease": "modify"},
+          "format_hint": "place / modify",
+          "example": "place"
+        }
+      ],
+      "operations": [
+        {
+          "id": "place_or_modify_order",
+          "label": "Place or Modify Order",
+          "description": "Buy a product, or change the quantity on an existing order.",
+          "critical_entities": ["requested_action", "product_name", "quantity"],
+          "optional_entities": ["order_reference"],
+          "keywords": ["buy", "purchase", "place an order", "order", "change the quantity", "update the quantity", "modify", "add"],
+          "conditional_required": [
+            {"when_entity": "requested_action", "equals": "modify", "require": ["order_reference"], "message": "Modifying an order requires the order reference."}
+          ],
+          "safety_rules": [
+            {"type": "max_value", "entity": "quantity", "value": 5, "message": "Quantities above 5 units are held for a stock and fraud check."}
+          ]
+        },
+        {
+          "id": "cancel_order",
+          "label": "Cancel Order",
+          "description": "Cancel an order before it ships.",
+          "critical_entities": ["order_reference"],
+          "optional_entities": ["product_name"],
+          "keywords": ["cancel", "call off", "don't want", "do not want"]
+        },
+        {
+          "id": "request_return",
+          "label": "Request Return",
+          "description": "Return one or more items from a delivered order.",
+          "critical_entities": ["order_reference", "product_name", "quantity"],
+          "optional_entities": [],
+          "keywords": ["return", "send back", "refund"]
+        }
+      ]
+    },
+    {
+      "id": "appointments",
+      "name": "Appointment Scheduling",
+      "tagline": "Booking, rescheduling and cancelling appointments",
+      "icon": "calendar",
+      "color": "#0d9488",
+      "entities": [
+        {
+          "name": "appointment_reference",
+          "label": "Appointment reference",
+          "type": "reference",
+          "pattern": "^APT[0-9]{3,6}$",
+          "format_hint": "APT followed by 3-6 digits, e.g. APT123",
+          "example": "APT123"
+        },
+        {
+          "name": "appointment_date",
+          "label": "Appointment date",
+          "type": "date",
+          "format_hint": "YYYY-MM-DD",
+          "example": "2026-11-20"
+        },
+        {
+          "name": "appointment_time",
+          "label": "Appointment time",
+          "type": "time",
+          "format_hint": "HH:MM (24-hour)",
+          "example": "10:00"
+        },
+        {
+          "name": "service_type",
+          "label": "Service type",
+          "type": "enum",
+          "options": ["general consultation", "dental checkup", "eye examination", "physiotherapy", "haircut", "vaccination"],
+          "aliases": {"dentist": "dental checkup", "dental": "dental checkup", "eye test": "eye examination", "eye exam": "eye examination", "physio": "physiotherapy", "consultation": "general consultation", "checkup": "general consultation"},
+          "format_hint": "One of the offered services",
+          "example": "dental checkup"
+        }
+      ],
+      "operations": [
+        {
+          "id": "book_appointment",
+          "label": "Book Appointment",
+          "description": "Book a new appointment for a service.",
+          "critical_entities": ["service_type", "appointment_date", "appointment_time"],
+          "optional_entities": [],
+          "keywords": ["book", "schedule", "make an appointment", "new appointment", "i need an appointment"]
+        },
+        {
+          "id": "reschedule_appointment",
+          "label": "Reschedule Appointment",
+          "description": "Move an existing appointment to a new date and time.",
+          "critical_entities": ["appointment_reference", "appointment_date", "appointment_time"],
+          "optional_entities": ["service_type"],
+          "keywords": ["reschedule", "move my appointment", "move appointment", "change my appointment", "postpone", "shift", "move"]
+        },
+        {
+          "id": "cancel_appointment",
+          "label": "Cancel Appointment",
+          "description": "Cancel an existing appointment.",
+          "critical_entities": ["appointment_reference"],
+          "optional_entities": [],
+          "keywords": ["cancel", "call off", "can't make it", "cannot make it"]
+        }
+      ]
+    }
+  ]
+}

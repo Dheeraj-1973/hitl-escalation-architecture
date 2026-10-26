@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HITL Escalation — Dashboard</title>
+  <meta name="description" content="Human-in-the-Loop Escalation Architecture for NLU Deployments: confidence-aware PROCEED / ESCALATE decisions with human review.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div class="shell" id="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h6"/><path d="M10 12l5-5h5"/><path d="M10 12l5 5h5"/><circle cx="4" cy="12" r="1.6" fill="currentColor"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">HITL Escalation</div>
+          <div class="brand-sub">NLU deployment safeguard</div>
+        </div>
+      </div>
+      <nav class="nav" id="nav">
+        <a href="#/overview" data-route="overview"><span data-icon="grid"></span>Overview</a>
+        <a href="#/evaluate" data-route="evaluate"><span data-icon="play"></span>Evaluate Request</a>
+        <a href="#/review" data-route="review"><span data-icon="userCheck"></span>Human Review <span class="count" id="nav-pending" hidden>0</span></a>
+        <a href="#/history" data-route="history"><span data-icon="list"></span>Evaluation History</a>
+        <a href="#/rules" data-route="rules"><span data-icon="sliders"></span>Domains and Rules</a>
+        <a href="#/about" data-route="about"><span data-icon="info"></span>About Project</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div><span class="status-dot" id="api-dot"></span><span id="api-status">Connecting…</span></div>
+        <div id="db-status">Database: —</div>
+        <div id="policy-status">Threshold: —</div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="menu-btn" id="menu-btn" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="brand-name">HITL Escalation</div>
+      </header>
+      <main class="view" id="view" tabindex="-1" aria-live="polite">
+        <div class="loading"><span class="spinner"></span>Loading dashboard…</div>
+      </main>
+    </div>
+  </div>
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

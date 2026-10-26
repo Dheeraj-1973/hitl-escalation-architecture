@@ -1,0 +1,331 @@
+{
+  "_comment": "Reproducible demonstration scenarios. All confidence values are SIMULATED and set by hand; the 'rationale' explains each choice. 'ground_truth' is what the customer actually meant (author-defined) and is used only to label unsafe automation and unnecessary escalation in the statistics. 'expected_decision' is what the baseline policy at threshold 0.80 should return.",
+  "scenarios": [
+    {
+      "id": "TRV-01", "domain": "travel", "category": "proceed",
+      "title": "Clear date change",
+      "text": "Change booking ABC123 to November 20.",
+      "intent": "change_booking", "intent_confidence": 0.95,
+      "entities": {
+        "booking_reference": {"value": "ABC123", "confidence": 0.96},
+        "target_date": {"value": "2026-11-20", "confidence": 0.93}
+      },
+      "expected_decision": "PROCEED",
+      "rationale": "Reference and date are stated explicitly, so high simulated confidences are assigned to every critical entity.",
+      "ground_truth": {"intent": "change_booking", "entities": {"booking_reference": "ABC123", "target_date": "2026-11-20"}}
+    },
+    {
+      "id": "TRV-02", "domain": "travel", "category": "low_confidence",
+      "title": "Approximate travel date",
+      "text": "Move booking ABC123 to around the 20th of November.",
+      "intent": "change_booking", "intent_confidence": 0.91,
+      "entities": {
+        "booking_reference": {"value": "ABC123", "confidence": 0.95},
+        "target_date": {"value": "2026-11-20", "confidence": 0.71}
+      },
+      "expected_decision": "ESCALATE",
+      "rationale": "The customer gives an approximate date. The scenario author sets the date confidence to 0.71 (below 0.80) to model an uncertain extraction. The predicted value 2026-11-20 is still shown; only the confidence is low.",
+      "ground_truth": {"intent": "change_booking", "entities": {"booking_reference": "ABC123", "target_date": "2026-11-20"}},
+      "review_hint": "Confirm 2026-11-20 with the customer and approve. Because the prediction was right, this counts as an unnecessary escalation in the statistics."
+    },
+    {
+      "id": "TRV-03", "domain": "travel", "category": "review_resolvable",
+      "title": "Uncertain booking reference",
+      "text": "Cancel ticket ABC123, I think that is the reference.",
+      "intent": "cancel_ticket", "intent_confidence": 0.94,
+      "entities": {
+        "booking_reference": {"value": "ABC123", "confidence": 0.64}
+      },
+      "expected_decision": "ESCALATE",
+      "rationale": "The customer is unsure of the reference for an irreversible cancellation; the reference confidence is set to 0.64. Ground truth: the real reference is ABC124.",
+      "ground_truth": {"intent": "cancel_ticket", "entities": {"booking_reference": "ABC124"}},
+      "review_hint": "Correct the booking reference to ABC124 and approve."
+    },
+    {
+      "id": "TRV-04", "domain": "travel", "category": "missing",
+      "title": "Name change without details",
+      "text": "I need to change the passenger name on my booking.",
+      "intent": "change_passenger_details", "intent_confidence": 0.91,
+      "entities": {
+        "booking_reference": {"value": null, "confidence": null},
+        "passenger_name": {"value": null, "confidence": null}
+      },
+      "expected_decision": "ESCALATE",
+      "rationale": "The intent is clear but neither the booking reference nor the new name is given, so both critical entities are missing.",
+      "ground_truth": {"intent": "change_passenger_details", "entities": {"booking_reference": "XYZ789", "passenger_name": "Priya Sharma"}},
+      "review_hint": "Enter booking reference XYZ789 and passenger name Priya Sharma, then approve."
+    },
+    {
+      "id": "TRV-05", "domain": "travel", "category": "proceed",
+      "title": "Passenger name correction",
+      "text": "Change the passenger name on booking XYZ789 to Priya Sharma.",
+      "intent": "change_passenger_details", "intent_confidence": 0.92,
+      "entities": {
+        "booking_reference": {"value": "XYZ789", "confidence": 0.95},
+        "passenger_name": {"value": "Priya Sharma", "confidence": 0.90}
+      },
+      "expected_decision": "PROCEED",
+      "rationale": "Both critical values are explicit, so high simulated confidences are assigned.",
+      "ground_truth": {"intent": "change_passenger_details", "entities": {"booking_reference": "XYZ789", "passenger_name": "Priya Sharma"}}
+    },
+    {
+      "id": "TRV-06", "domain": "travel", "category": "low_intent",
+      "title": "Vague complaint",
+      "text": "Something is wrong with my booking QWE456.",
+      "intent": "cancel_ticket", "intent_confidence": 0.42,
+      "entities": {
+        "booking_reference": {"value": "QWE456", "confidence": 0.93}
+      },
+      "expected_decision": "ESCALATE",
+      "rationale": "The request does not say what the customer wants. The most likely operation (cancel) is given intent confidence 0.42, so the intent check fails even though the reference is certain.",
+      "ground_truth": {"intent": "change_booking", "entities": {"booking_reference": "QWE456"}},
+      "review_hint": "Reject: the customer must be contacted before any action is taken."
+    },
+    {
+      "id": "TRV-07", "domain": "travel", "category": "invalid",
+      "title": "Malformed booking reference",
+      "text": "Change booking AB12 to December 5.",
+      "intent": "change_booking", "intent_confidence": 0.93,
+      "entities": {
+        "booking_reference": {"value": "AB12", "confidence": 0.90},
+        "target_date": {"value": "2026-12-05", "confidence": 0.92}
+      },
+      "expected_decision": "ESCALATE",
+      "rationale": "Confidence is high, but 'AB12' does not match the 6-character booking format, so the malformed-value rule escalates it.",
+      "ground_truth": {"intent": "change_booking", "entities": {"booking_reference": "AB1234", "target_date": "2026-12-05"}},
+      "review_hint": "Correct the reference to AB1234 and approve."
+    },
+    {
+      "id": "TRV-08", "domain": "travel", "category": "overconfident_error",
+      "title": "Confident but wrong date (illustrates unsafe automation)",
+      "text": "Change booking LMN456 to December twelfth.",
+      "intent": "change_booking", "intent_confidence": 0.93,
+      "entities": {
+        "booking_reference": {"value": "LMN456", "confidence": 0.95},
+        "target_date": {"value": "2026-12-02", "confidence": 0.86}
+      },
+      "expected_decision": "PROCEED",
+      "rationale": "Models a confident extraction error: the date is predicted as 2026-12-02 with confidence 0.86, but the customer meant 2026-12-12. The policy proceeds, which the statistics count as unsafe automation. This shows the limit of any confidence threshold.",
+      "ground_truth": {"intent": "change_booking", "entities": {"booking_reference": "LMN456", "target_date": "2026-12-12"}}
+    },
+
+    {
+      "id": "FOOD-01", "domain": "food", "category": "proceed",
+      "title": "Standard pizza order",
+      "text": "Order two large Margherita pizzas to my saved address.",
+      "intent": "place_order", "intent_confidence": 0.94,
+      "entities": {
+        "pizza_type": {"value": "margherita", "confidence": 0.95},
+        "size": {"value": "large", "confidence": 0.93},
+        "quantity": {"value": "2", "confidence": 0.95},
+        "delivery_address": {"value": "saved address on file", "confidence": 0.90}
+      },
+      "expected_decision": "PROCEED",
+      "rationale": "Every critical entity is stated explicitly; all simulated confidences are high.",
+      "ground_truth": {"intent": "place_order", "entities": {"pizza_type": "margherita", "size": "large", "quantity": "2", "delivery_address": "saved address on file"}}
+    },
+    {
+      "id": "FOOD-02", "domain": "food", "category": "review_resolvable",
+      "title": "Undecided quantity",
+      "text": "Change my order PZ4821 to two large pizzas, or maybe three.",
+      "intent": "modify_order", "intent_confidence": 0.90,
+      "entities": {
+        "order_reference": {"value": "PZ4821", "confidence": 0.95},
+        "quantity": {"value": "2", "confidence": 0.55},
+        "size": {"value": "large", "confidence": 0.88}
+      },
+      "expected_decision": "ESCALATE",
+      "rationale": "Two quantities are mentioned. The scenario predicts 2 with confidence 0.55. Ground truth: the customer settles on 3.",
+      "ground_truth": {"intent": "modify_order", "entities": {"order_reference": "PZ4821", "quantity": "3", "size": "large"}},
+      "review_hint": "Correct the quantity to 3 and approve."
+    },
+    {
+      "id": "FOOD-03", "domain": "food", "category": "missing",
+      "title": "Address referenced, not given",
+      "text": "Deliver the pizza to the address I mentioned earlier.",
+      "intent": "place_order", "intent_confidence": 0.83,
+      "entities": {
+        "pizza_type": {"value": null, "confidence": null},
+        "size": {"value": null, "confidence": null},
+        "quantity": {"value": "1", "confidence": 0.80},
+        "delivery_address": {"value": null, "confidence": null}
+      },
+      "expected_decision": "ESCALATE",
+      "rationale": "The address, pizza type and size are not in the request. Quantity 1 is given confidence exactly 0.80 to show that a value at the threshold passes its own check.",
+      "ground_truth": {"intent": "place_order", "entities": {"pizza_type": "farmhouse", "size": "medium", "quantity": "1", "delivery_address": "22 Benz Circle, Vijayawada"}},
+      "review_hint": "Fill in farmhouse, medium, and 22 Benz Circle, Vijayawada, then approve."
+    },
+    {
+      "id": "FOOD-04", "domain": "food", "category": "safety",
+      "title": "Bulk order safety rule",
+      "text": "Order 25 medium Pepperoni pizzas to 14 MG Road, Vijayawada.",
+      "intent": "place_order", "intent_confidence": 0.95,
+      "entities": {
+        "pizza_type": {"value": "pepperoni", "confidence": 0.94},
+        "size": {"value": "medium", "confidence": 0.93},
+        "quantity": {"value": "25", "confidence": 0.94},
+        "delivery_address": {"value": "14 MG Road, Vijayawada", "confidence": 0.91}
+      },
+      "expected_decision": "ESCALATE",
+      "rationale": "All confidences are high, but quantity 25 exceeds the configured bulk-order limit of 10, so the safety rule escalates it.",
+      "ground_truth": {"intent": "place_order", "entities": {"pizza_type": "pepperoni", "size": "medium", "quantity": "25", "delivery_address": "14 MG Road, Vijayawada"}},
+      "review_hint": "Confirm the bulk order with the customer and approve; the reviewer acknowledges the safety rule."
+    },
+    {
+      "id": "FOOD-05", "domain": "food", "category": "proceed",
+      "title": "Cancel with reference",
+      "text": "Cancel order PZ4821.",
+      "intent": "cancel_order", "intent_confidence": 0.97,
+      "entities": {
+        "order_reference": {"value": "PZ4821", "confidence": 0.96}
+      },
+      "expected_decision": "PROCEED",
+      "rationale": "A direct cancellation with an explicit, well-formed reference.",
+      "ground_truth": {"intent": "cancel_order", "entities": {"order_reference": "PZ4821"}}
+    },
+
+    {
+      "id": "SHOP-01", "domain": "ecommerce", "category": "proceed",
+      "title": "Clear return request",
+      "text": "Return one pair of running shoes from order ORD123.",
+      "intent": "request_return", "intent_confidence": 0.93,
+      "entities": {
+        "order_reference": {"value": "ORD123", "confidence": 0.97},
+        "product_name": {"value": "running shoes", "confidence": 0.91},
+        "quantity": {"value": "1", "confidence": 0.94}
+      },
+      "expected_decision": "PROCEED",
+      "rationale": "Order, product and quantity are all explicit.",
+      "ground_truth": {"intent": "request_return", "entities": {"order_reference": "ORD123", "product_name": "running shoes", "quantity": "1"}}
+    },
+    {
+      "id": "SHOP-02", "domain": "ecommerce", "category": "review_resolvable",
+      "title": "Unsure order reference",
+      "text": "Cancel the order for the blue jacket, I think the reference is ORD123.",
+      "intent": "cancel_order", "intent_confidence": 0.92,
+      "entities": {
+        "order_reference": {"value": "ORD123", "confidence": 0.62},
+        "product_name": {"value": "blue jacket", "confidence": 0.90}
+      },
+      "expected_decision": "ESCALATE",
+      "rationale": "The customer is unsure of the reference; it is given confidence 0.62. Ground truth: the jacket is on order ORD132.",
+      "ground_truth": {"intent": "cancel_order", "entities": {"order_reference": "ORD132", "product_name": "blue jacket"}},
+      "review_hint": "Correct the order reference to ORD132 and approve."
+    },
+    {
+      "id": "SHOP-03", "domain": "ecommerce", "category": "missing",
+      "title": "Quantity change, order unknown",
+      "text": "Change the quantity, but I am not sure which order.",
+      "intent": "place_or_modify_order", "intent_confidence": 0.86,
+      "entities": {
+        "requested_action": {"value": "modify", "confidence": 0.88},
+        "product_name": {"value": null, "confidence": null},
+        "quantity": {"value": null, "confidence": null},
+        "order_reference": {"value": null, "confidence": null}
+      },
+      "expected_decision": "ESCALATE",
+      "rationale": "Requested action 'modify' triggers the conditional rule that also requires the order reference; product, quantity and reference are all missing.",
+      "ground_truth": {"intent": "place_or_modify_order", "entities": {"requested_action": "modify", "product_name": "cotton t-shirt", "quantity": "3", "order_reference": "ORD778"}},
+      "review_hint": "Enter cotton t-shirt, quantity 3, order ORD778 and approve."
+    },
+    {
+      "id": "SHOP-04", "domain": "ecommerce", "category": "proceed",
+      "title": "New purchase",
+      "text": "Buy two wireless headphones.",
+      "intent": "place_or_modify_order", "intent_confidence": 0.90,
+      "entities": {
+        "requested_action": {"value": "place", "confidence": 0.92},
+        "product_name": {"value": "wireless headphones", "confidence": 0.93},
+        "quantity": {"value": "2", "confidence": 0.95}
+      },
+      "expected_decision": "PROCEED",
+      "rationale": "A new order needs no order reference (the conditional rule applies only to 'modify').",
+      "ground_truth": {"intent": "place_or_modify_order", "entities": {"requested_action": "place", "product_name": "wireless headphones", "quantity": "2"}}
+    },
+    {
+      "id": "SHOP-05", "domain": "ecommerce", "category": "overconfident_error",
+      "title": "Transposed reference (illustrates unsafe automation)",
+      "text": "Return the backpack from order ORD456.",
+      "intent": "request_return", "intent_confidence": 0.91,
+      "entities": {
+        "order_reference": {"value": "ORD465", "confidence": 0.89},
+        "product_name": {"value": "backpack", "confidence": 0.92},
+        "quantity": {"value": "1", "confidence": 0.85}
+      },
+      "expected_decision": "PROCEED",
+      "rationale": "Models an NLU error in which the reference digits are transposed (ORD465 instead of ORD456) yet confidence stays high at 0.89. The policy proceeds; statistics count it as unsafe automation.",
+      "ground_truth": {"intent": "request_return", "entities": {"order_reference": "ORD456", "product_name": "backpack", "quantity": "1"}}
+    },
+
+    {
+      "id": "APPT-01", "domain": "appointments", "category": "proceed",
+      "title": "Precise reschedule",
+      "text": "Reschedule appointment APT123 to November 20 at 10 AM.",
+      "intent": "reschedule_appointment", "intent_confidence": 0.95,
+      "entities": {
+        "appointment_reference": {"value": "APT123", "confidence": 0.97},
+        "appointment_date": {"value": "2026-11-20", "confidence": 0.94},
+        "appointment_time": {"value": "10:00", "confidence": 0.92}
+      },
+      "expected_decision": "PROCEED",
+      "rationale": "Reference, date and time are all explicit.",
+      "ground_truth": {"intent": "reschedule_appointment", "entities": {"appointment_reference": "APT123", "appointment_date": "2026-11-20", "appointment_time": "10:00"}}
+    },
+    {
+      "id": "APPT-02", "domain": "appointments", "category": "review_resolvable",
+      "title": "Vague new time",
+      "text": "Move my appointment APT123 to sometime next Tuesday afternoon.",
+      "intent": "reschedule_appointment", "intent_confidence": 0.89,
+      "entities": {
+        "appointment_reference": {"value": "APT123", "confidence": 0.95},
+        "appointment_date": {"value": "2026-10-13", "confidence": 0.58},
+        "appointment_time": {"value": "15:00", "confidence": 0.45}
+      },
+      "expected_decision": "ESCALATE",
+      "rationale": "'Next Tuesday afternoon' is resolved to 2026-10-13 15:00 with low simulated confidences (0.58 and 0.45). Ground truth: the customer wants 14:30.",
+      "ground_truth": {"intent": "reschedule_appointment", "entities": {"appointment_reference": "APT123", "appointment_date": "2026-10-13", "appointment_time": "14:30"}},
+      "review_hint": "Confirm 2026-10-13, correct the time to 14:30 and approve."
+    },
+    {
+      "id": "APPT-03", "domain": "appointments", "category": "missing",
+      "title": "Cancellation without reference",
+      "text": "Cancel my appointment; I cannot remember the reference.",
+      "intent": "cancel_appointment", "intent_confidence": 0.93,
+      "entities": {
+        "appointment_reference": {"value": null, "confidence": null}
+      },
+      "expected_decision": "ESCALATE",
+      "rationale": "The only critical entity, the appointment reference, is missing.",
+      "ground_truth": {"intent": "cancel_appointment", "entities": {"appointment_reference": "APT207"}},
+      "review_hint": "Look up the reference (APT207), enter it and approve."
+    },
+    {
+      "id": "APPT-04", "domain": "appointments", "category": "proceed",
+      "title": "New booking",
+      "text": "Book a dental checkup on November 3 at 9:30 AM.",
+      "intent": "book_appointment", "intent_confidence": 0.94,
+      "entities": {
+        "service_type": {"value": "dental checkup", "confidence": 0.93},
+        "appointment_date": {"value": "2026-11-03", "confidence": 0.95},
+        "appointment_time": {"value": "09:30", "confidence": 0.94}
+      },
+      "expected_decision": "PROCEED",
+      "rationale": "Service, date and time are explicit.",
+      "ground_truth": {"intent": "book_appointment", "entities": {"service_type": "dental checkup", "appointment_date": "2026-11-03", "appointment_time": "09:30"}}
+    },
+    {
+      "id": "APPT-05", "domain": "appointments", "category": "boundary",
+      "title": "Exactly at the threshold",
+      "text": "Book an eye examination for December 1 at 4 PM.",
+      "intent": "book_appointment", "intent_confidence": 0.80,
+      "entities": {
+        "service_type": {"value": "eye examination", "confidence": 0.80},
+        "appointment_date": {"value": "2026-12-01", "confidence": 0.80},
+        "appointment_time": {"value": "16:00", "confidence": 0.80}
+      },
+      "expected_decision": "PROCEED",
+      "rationale": "Boundary case: every confidence equals 0.80. The policy uses '>= threshold', so the request proceeds. Lower any value to 0.79 to see it escalate.",
+      "ground_truth": {"intent": "book_appointment", "entities": {"service_type": "eye examination", "appointment_date": "2026-12-01", "appointment_time": "16:00"}}
+    }
+  ]
+}
